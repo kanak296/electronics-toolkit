@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electronics Toolkit</title>
+<style>
+  body { font-family: Arial; max-width: 420px; margin: auto; padding: 16px; background: #f1f5f9; text-align: center; }
+  input, select, button { box-sizing: border-box; width: 100%; padding: 12px; margin: 4px 0; font-size: 16px; border-radius: 8px; border: 1px solid #94a3b8; }
+  button { background: #1d4ed8; color: white; border: 0; }
+  #menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  section { display: none; }
+  #splash { position: fixed; inset: 0; background: #0f2a4a; color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+  #splash button { max-width: 200px; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <h1>Electronics Toolkit</h1>
+  <svg viewBox="0 0 240 80" width="260">
+    <path d="M10 40H230" stroke="silver" stroke-width="5"/>
+    <rect x="60" y="20" width="120" height="40" rx="14" fill="#d9b38c"/>
+    <path d="M85 20V60" stroke="brown" stroke-width="10"/>
+    <path d="M110 20V60" stroke="black" stroke-width="10"/>
+    <path d="M135 20V60" stroke="red" stroke-width="10"/>
+    <path d="M160 20V60" stroke="gold" stroke-width="10"/>
+  </svg>
+  <button onclick="splash.style.display='none'">Start</button>
+</div>
+
+<h1>Electronics Toolkit</h1>
+<div id="menu">
+  <button onclick="openPage('ohm')">Ohm's Law</button>
+  <button onclick="openPage('res')">Colour Code</button>
+  <button onclick="openPage('cap')">Capacitor</button>
+  <button onclick="openPage('led')">LED Resistor</button>
+  <button onclick="openPage('pow')">Power</button>
+  <button onclick="openPage('sp')">Series/Parallel</button>
+</div>
+
+<section id="ohm">
+  <p>Fill any two boxes</p>
+  <input id="v" type="number" placeholder="Voltage (V)">
+  <input id="i" type="number" placeholder="Current (A)">
+  <input id="r" type="number" placeholder="Resistance (ohm)">
+  <button onclick="ohmCalc()">Calculate</button>
+</section>
+
+<section id="res">
+  <select id="b1"></select>
+  <select id="b2"></select>
+  <select id="mul"></select>
+  <p>Tolerance: Gold ±5%</p>
+  <button onclick="resCalc()">Find</button>
+</section>
+
+<section id="cap">
+  <input id="code" placeholder="Code, e.g. 104">
+  <button onclick="capCalc()">Find</button>
+</section>
+
+<section id="led">
+  <input id="vs" type="number" placeholder="Supply voltage (V)">
+  <input id="vf" type="number" placeholder="LED voltage (V)">
+  <input id="ma" type="number" placeholder="LED current (mA)">
+  <button onclick="ledCalc()">Calculate</button>
+</section>
+
+<section id="pow">
+  <input id="pv" type="number" placeholder="Voltage (V)">
+  <input id="pc" type="number" placeholder="Current (A)">
+  <button onclick="powCalc()">Calculate</button>
+</section>
+
+<section id="sp">
+  <input id="list" placeholder="e.g. 100,200">
+  <button onclick="spCalc()">Calculate</button>
+</section>
+
+<h2 id="out"></h2>
+
+<script>
+  const colors = ["Black","Brown","Red","Orange","Yellow","Green","Blue","Violet","Grey","White"];
+  colors.forEach((c, n) => {
+    b1.add(new Option("Band 1: " + c, n));
+    b2.add(new Option("Band 2: " + c, n));
+    mul.add(new Option("Multiplier: " + c, 10 ** n));
+  });
+
+  function openPage(id) {
+    document.querySelectorAll("section").forEach(s => s.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    out.textContent = "";
+  }
+
+  function ohmCalc() {
+    if (v.value === "" && i.value && r.value) out.textContent = "Voltage = " + i.value * r.value + " V";
+    else if (i.value === "" && v.value && r.value > 0) out.textContent = "Current = " + v.value / r.value + " A";
+    else if (r.value === "" && v.value && i.value > 0) out.textContent = "Resistance = " + v.value / i.value + " ohm";
+    else out.textContent = "Fill exactly two boxes with valid values";
+  }
+
+  function resCalc() {
+    out.textContent = (Number(b1.value) * 10 + Number(b2.value)) * mul.value + " ohm ±5%";
+  }
+
+  function capCalc() {
+    const c = code.value;
+    out.textContent = /^\d\d[0-6]$/.test(c)
+      ? c.slice(0, 2) * 10 ** c[2] + " pF"
+      : "Enter a code like 104";
+  }
+
+  function ledCalc() {
+    const drop = vs.value - vf.value;
+    out.textContent = drop > 0 && ma.value > 0
+      ? "Resistor = " + drop * 1000 / ma.value + " ohm"
+      : "Enter valid values";
+  }
+
+  function powCalc() {
+    out.textContent = "Power = " + pv.value * pc.value + " W";
+  }
+
+  function spCalc() {
+    const a = list.value.split(",").map(Number);
+    if (!a.every(x => x > 0)) { out.textContent = "Enter values like 100,200"; return; }
+    const series = a.reduce((s, x) => s + x, 0);
+    const parallel = 1 / a.reduce((s, x) => s + 1 / x, 0);
+    out.textContent = "Series = " + series + " ohm, Parallel = " + parallel.toFixed(2) + " ohm";
+  }
+
+  openPage("ohm");
+</script>
+</body>
+</html>
